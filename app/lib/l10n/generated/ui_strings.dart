@@ -7477,6 +7477,30 @@ abstract class UiStrings {
   /// Translate the interface text. Keep external names, versions and technical details unchanged.
   ///
   /// In en, this message translates to:
+  /// **'Touch the screen'**
+  String get overviewTouch;
+
+  /// Translate the interface text. Keep external names, versions and technical details unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Click, hold or drag the picture to touch the screen'**
+  String get overviewTouchHint;
+
+  /// Translate the interface text. Keep external names, versions and technical details unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the screen on to touch it.'**
+  String get overviewTouchScreenOff;
+
+  /// Translate the interface text. Keep external names, versions and technical details unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Kiosk Satellite is not in front.'**
+  String get overviewTouchNotInFront;
+
+  /// Translate the interface text. Keep external names, versions and technical details unchanged.
+  ///
+  /// In en, this message translates to:
   /// **'Taken {age}'**
   String overviewTaken(String age);
 

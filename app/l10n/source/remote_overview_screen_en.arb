@@ -55,6 +55,50 @@
       ]
     }
   },
+  "overviewTouch": "Touch the screen",
+  "@overviewTouch": {
+    "context": "Remote admin > Overview > Screenshot",
+    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Screenshot"
+      ]
+    }
+  },
+  "overviewTouchHint": "Click, hold or drag the picture to touch the screen",
+  "@overviewTouchHint": {
+    "context": "Remote admin > Overview > Screenshot",
+    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Screenshot"
+      ]
+    }
+  },
+  "overviewTouchScreenOff": "Turn the screen on to touch it.",
+  "@overviewTouchScreenOff": {
+    "context": "Remote admin > Overview > Screenshot",
+    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Screenshot"
+      ]
+    }
+  },
+  "overviewTouchNotInFront": "Kiosk Satellite is not in front.",
+  "@overviewTouchNotInFront": {
+    "context": "Remote admin > Overview > Screenshot",
+    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Screenshot"
+      ]
+    }
+  },
   "overviewTaken": "Taken {age}",
   "@overviewTaken": {
     "context": "Remote admin > Overview > Screenshot",

@@ -172,6 +172,14 @@ true}` the session's, `{panel: true}` what the panel shows),
 screensaver first), `nextScreensaverSlide` / `previousScreensaverSlide`
 (step a showing photo-mode slideshow; a no-op for other modes, the
 result says whether anything stepped),
+`touchScreen {points}` (touch the screen where the screenshot shows it:
+`points` is `[[x, y, ms], ...]` from the press to the lift, x and y from 0
+to 1 across the screenshot from its top left and ms since the press, 2 to
+600 steps within 10 seconds, played at that pace; it reaches Kiosk
+Satellite's own window only, which is what the screenshot shows, never
+another app or Android's own popups and keyboard, and is refused while the
+screen is off or another app is in front; Lockdown's shield stops it like
+any touch, and it never counts toward the exit gesture),
 `setWakeWordActive {active}`, `showCameraView {viewId}`,
 `hideCameraView`, `getCameraViewState` (`{active, viewId, viewName,
 focusedCameraId}`), `cameraGetConfig`, `restartApp`, `rebootDevice`
@@ -342,8 +350,10 @@ to install, a missing grant a switched-on feature needs, a lost Home
 Assistant connection or a stopped wake word engine, hidden while there is
 nothing; the screenshot with a badge while the panel is dark, on the
 screensaver, showing Now Playing, the intercom or a camera view, taken again
-a second after any of those changes, a Still or Live toggle, full size and
-download; status tiles for Home Assistant, Voice Satellite, ESPHome, Media
+a second after any of those changes, a Still or Live toggle, a Touch toggle
+under which a click, hold or drag on the picture plays on the kiosk through
+`touchScreen` and the picture is taken again 0.4 and 1.5 seconds later,
+full size and download; status tiles for Home Assistant, Voice Satellite, ESPHome, Media
 Player, the service and updates, each opening its page, and CPU, memory and
 temperature tiles with the last fifteen minutes as a stack of cells per
 sample, colored by height band and labelled with the scale's ceiling and

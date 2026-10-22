@@ -10,6 +10,7 @@ import '../../core/headless.dart';
 import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
+import '../device/remote_touch.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import '../wake_word/background_listening.dart';
@@ -386,6 +387,47 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
               'is now showing the "device admin" grant screen. Approve it '
               'there, then try again.',
             );
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'touchScreen',
+          description:
+              'Touch the screen where the screenshot shows it: a tap, a hold '
+              'or a drag, played at its own pace, inside Kiosk Satellite only',
+          params: const {
+            'points':
+                '[[x, y, ms], ...] from the press to the lift: x and y 0..1 '
+                'across the screenshot from its top left, ms since the press '
+                '(2 to 600 steps, at most 10 seconds)',
+          },
+          // Logged below as where it landed, not as hundreds of numbers.
+          quiet: true,
+          handler: (p) async {
+            final points = touchPoints(p['points']);
+            if (points == null) {
+              return const CommandResult.fail(
+                'points must be a list of [x, y, ms]',
+              );
+            }
+            if (!_screenOn) {
+              return const CommandResult.fail(
+                'Turn the screen on to touch it.',
+              );
+            }
+            log.info(name, 'remote ${describeTouch(points)}');
+            try {
+              await RemoteTouch.gesture(points);
+            } on PlatformException catch (e) {
+              return CommandResult.fail(e.message ?? e.code);
+            } on MissingPluginException {
+              // No Activity, so no window to touch.
+              return const CommandResult.fail(
+                'Kiosk Satellite is not in front.',
+              );
+            }
+            return const CommandResult.ok();
           },
         ),
       )

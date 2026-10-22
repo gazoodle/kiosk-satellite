@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Touch the kiosk from the remote admin.** The screenshot on the **Overview** has a new **Touch the screen** button. With it on, a click on the picture taps the kiosk at that spot, holding the mouse button holds the finger down for as long, and a drag swipes, scrolls or moves a slider on the kiosk, so the dashboard, its menus and the screensaver can be used without walking to the tablet. On a phone, a finger on the picture does the same. The picture is taken again as the kiosk answers. Touch reaches Kiosk Satellite itself, not another app opened over it, and does nothing while the screen is off. Lockdown Mode's shield stops it like any other touch, and remote taps never count toward the exit gesture. Scripts can do the same with the new `touchScreen` command. See [Remote UI](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/remote-api.md#remote-ui).
+
 ## v2026.10.35 - 2026-10-21
 
 ### Added

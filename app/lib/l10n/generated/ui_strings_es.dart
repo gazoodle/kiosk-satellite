@@ -4308,6 +4308,19 @@ class UiStringsEs extends UiStrings {
   String get overviewLiveInterval => 'En vivo, cada 5 segundos';
 
   @override
+  String get overviewTouch => 'Touch the screen';
+
+  @override
+  String get overviewTouchHint =>
+      'Click, hold or drag the picture to touch the screen';
+
+  @override
+  String get overviewTouchScreenOff => 'Turn the screen on to touch it.';
+
+  @override
+  String get overviewTouchNotInFront => 'Kiosk Satellite is not in front.';
+
+  @override
   String overviewTaken(String age) {
     return 'Captura: $age';
   }

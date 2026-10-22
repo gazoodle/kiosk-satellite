@@ -46,6 +46,7 @@ class MainActivity : FlutterActivity() {
     private var deviceCamera: DeviceCamera? = null
     private var cameraMotion: CameraMotion? = null
     private var screenCapture: ScreenCapture? = null
+    private var touchInjector: TouchInjector? = null
     private var kioskLock: KioskLock? = null
     private var webViewFreeze: WebViewFreeze? = null
     private var webViewRecovery: WebViewRecovery? = null
@@ -259,6 +260,7 @@ class MainActivity : FlutterActivity() {
         deviceCamera = DeviceCamera(this, messenger)
         cameraMotion = CameraMotion(this, messenger, deviceCamera)
         screenCapture = ScreenCapture(this, messenger)
+        touchInjector = TouchInjector(this, messenger)
         kioskLock = KioskLock(this, messenger)
         webViewFreeze = WebViewFreeze(this, messenger)
         // Home Assistant's HLS playlists get a deadline (see the class).
@@ -336,6 +338,8 @@ class MainActivity : FlutterActivity() {
         deviceCamera = null
         screenCapture?.dispose()
         screenCapture = null
+        touchInjector?.dispose()
+        touchInjector = null
         kioskLock?.dispose()
         kioskLock = null
         webViewFreeze?.dispose()

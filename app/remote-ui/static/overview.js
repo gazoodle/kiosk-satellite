@@ -687,14 +687,18 @@ async function refreshWake() {
 
 /* ---- Screen ---- */
 let live = localStorage.getItem('ks_shot_live') === '1';
+let touching = localStorage.getItem('ks_shot_touch') === '1';
 function paintShotMode() {
   document.querySelectorAll('#shotMode button').forEach((b) =>
     b.classList.toggle('active', (b.dataset.live === '1') === live));
+  $('#shotTouch').setAttribute('aria-pressed', String(touching));
+  $('#shotWrap').classList.toggle('touch', touching);
   paintTaken();
 }
 function paintTaken() {
   const el = $('#shotTaken');
-  if (live) el.textContent = overviewText('Live, every 5 seconds');
+  if (touching) el.textContent = overviewText('Click, hold or drag the picture to touch the screen');
+  else if (live) el.textContent = overviewText('Live, every 5 seconds');
   else if (state.screenshotAt) el.textContent = t('overviewTaken', {age: agoLabel(new Date(state.screenshotAt))});
   else el.textContent = '';
 }
@@ -746,6 +750,111 @@ $('#shotSave').addEventListener('click', () => {
   a.remove();
 });
 document.addEventListener('ks-screenshot', paintTaken);
+
+/* ---- Touch ----
+   With Touch on, a click, hold or drag on the picture plays on the kiosk
+   where it was made, at the pace it was made (touchScreen), so the screen
+   can be used from here instead of walking to it. The gesture goes whole
+   once the pointer lifts: a connection that drops halfway can never leave
+   a finger down on the kiosk. The picture is then taken again while the
+   screen answers. Only Kiosk Satellite's own window can be touched, which
+   is what the picture shows. */
+const TOUCH_STEP_MS = 16;
+const TOUCH_MAX_MS = 10000;
+const TOUCH_MAX_POINTS = 600;
+let gesture = null;
+let touchSeq = 0;
+let retakes = [];
+// Where a pointer is on the kiosk's screen, as fractions of the picture as
+// drawn (letterboxed in its box until the first one loads), or null with no
+// picture to aim at.
+function shotPoint(img, clientX, clientY) {
+  const box = img.getBoundingClientRect();
+  if (!box.width || !box.height || !img.naturalWidth || !img.naturalHeight) return null;
+  const scale = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+  const width = img.naturalWidth * scale;
+  const height = img.naturalHeight * scale;
+  return [(clientX - box.left - (box.width - width) / 2) / width,
+    (clientY - box.top - (box.height - height) / 2) / height];
+}
+const touchStep = (point, ms) =>
+  [...point.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 10000) / 10000), Math.round(ms)];
+function touchMarker(e) {
+  const wrap = $('#shotWrap');
+  let dot = wrap.querySelector('.shot-touch');
+  if (!dot) {
+    dot = document.createElement('span');
+    dot.className = 'shot-touch';
+    wrap.appendChild(dot);
+  }
+  const box = wrap.getBoundingClientRect();
+  dot.style.left = `${e.clientX - box.left}px`;
+  dot.style.top = `${e.clientY - box.top}px`;
+  return dot;
+}
+function retakeAfterTouch() {
+  retakes.forEach(clearTimeout);
+  // Once for what a tap changes at once, again for a page or a menu that
+  // takes a moment to open.
+  retakes = [400, 1500].map((ms) => setTimeout(() => { if (onOverview()) loadScreenshot(); }, ms));
+}
+async function playTouch(points) {
+  const seq = ++touchSeq;
+  const res = await cmd('touchScreen', { points }).catch(() => null);
+  // A newer touch replaced this one on the kiosk; that one reports.
+  if (seq !== touchSeq) return;
+  if (!res || res.ok === false) {
+    showToast({ title: overviewText('Touch the screen'),
+      message: overviewText((res && res.error) || 'The device did not answer.'), kind: 'error' });
+  }
+  retakeAfterTouch();
+}
+$('#shotTouch').addEventListener('click', () => {
+  touching = !touching;
+  localStorage.setItem('ks_shot_touch', touching ? '1' : '0');
+  paintShotMode();
+});
+$('#shotWrap').addEventListener('pointerdown', (e) => {
+  const img = $('#shotWrap img');
+  if (!touching || gesture || !img || e.target !== img || e.button !== 0) return;
+  const point = shotPoint(img, e.clientX, e.clientY);
+  // The letterbox around the picture is not the screen.
+  if (!point || point.some((v) => v < 0 || v > 1)) return;
+  e.preventDefault();
+  img.setPointerCapture(e.pointerId);
+  gesture = { id: e.pointerId, img, start: performance.now(), points: [touchStep(point, 0)] };
+  touchMarker(e).classList.add('down');
+});
+$('#shotWrap').addEventListener('pointermove', (e) => {
+  if (e.pointerId !== gesture?.id) return;
+  const ms = performance.now() - gesture.start;
+  const last = gesture.points.at(-1);
+  touchMarker(e);
+  // The lift takes the last place, so moves stop one short of the limits.
+  if (ms - last[2] < TOUCH_STEP_MS || ms > TOUCH_MAX_MS
+    || gesture.points.length >= TOUCH_MAX_POINTS - 1) return;
+  const point = shotPoint(gesture.img, e.clientX, e.clientY);
+  if (point) gesture.points.push(touchStep(point, ms));
+});
+$('#shotWrap').addEventListener('pointerup', (e) => {
+  if (e.pointerId !== gesture?.id) return;
+  const { img, start, points } = gesture;
+  gesture = null;
+  touchMarker(e).classList.remove('down');
+  const point = shotPoint(img, e.clientX, e.clientY) || points.at(-1);
+  const ms = Math.max(points.at(-1)[2], Math.min(performance.now() - start, TOUCH_MAX_MS));
+  points.push(touchStep(point, ms));
+  playTouch(points);
+});
+// A pointer the browser took back (a system gesture, the window losing
+// focus): nothing was sent, so nothing has to be undone.
+$('#shotWrap').addEventListener('pointercancel', (e) => {
+  if (e.pointerId !== gesture?.id) return;
+  gesture = null;
+  $('#shotWrap .shot-touch')?.classList.remove('down');
+});
+// A long press on a phone would open the image's own menu instead.
+$('#shotWrap').addEventListener('contextmenu', (e) => { if (touching) e.preventDefault(); });
 document.addEventListener('ks-quick', paintShotBadge);
 
 /* ---- Now playing ----
